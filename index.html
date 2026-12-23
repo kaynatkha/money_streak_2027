@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7b8d0">
+<meta name="description" content="A cute daily savings streak game">
+<link rel="manifest" href="manifest.json">
+<title>Money Streak 🌷</title>
+<style>
+:root{--pink:#f7b8d0;--pink2:#ffe4ef;--deep:#8f315d;--ink:#3b2030;--cream:#fff9fc;--green:#267b58}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff4f8,#fce1ed);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
+.app{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 4px 10px}.brand{font-weight:900;font-size:22px;color:var(--deep)}.pill{background:white;border:1px solid #f3c4d7;border-radius:99px;padding:7px 11px;font-size:12px}
+.hero{background:linear-gradient(135deg,#f7b8d0,#fbd9e7);border-radius:25px;padding:20px;color:#692342;box-shadow:0 8px 25px #b95c8420}
+.hero small{font-weight:700;opacity:.8}.big{font-size:38px;font-weight:900;margin:3px 0}.bar{height:11px;background:#ffffff9c;border-radius:99px;overflow:hidden;margin:12px 0 6px}.bar span{display:block;height:100%;width:0;background:#8f315d;border-radius:99px;transition:.3s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat,.card{background:#fff;border:1px solid #f5d3e1;border-radius:18px;padding:13px;box-shadow:0 4px 15px #9d41600c}.stat b{display:block;font-size:21px;color:var(--deep)}.stat small{font-size:11px;color:#866477}
+.tabs{display:flex;gap:7px;margin:14px 0;overflow:auto}.tab{border:0;background:#fff8fb;color:var(--deep);padding:10px 13px;border-radius:99px;font-weight:800;white-space:nowrap}.tab.active{background:var(--deep);color:white}
+h2{font-size:17px;margin:4px 0 12px}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+input,select{width:100%;padding:13px;border:1px solid #ecc3d5;border-radius:13px;background:#fff;font:inherit;color:var(--ink);margin:5px 0 10px}
+button.primary{border:0;background:var(--deep);color:white;border-radius:14px;padding:14px;font-weight:850;width:100%;font-size:15px}
+button.secondary{border:1px solid #edc1d4;background:#fff;color:var(--deep);border-radius:13px;padding:11px;font-weight:750}
+.note{font-size:12px;color:#806276;line-height:1.45}.hidden{display:none!important}.streak{font-size:31px;font-weight:900;color:#e46b31}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:#fff;border:1px solid #f1d2df;border-radius:10px;min-height:47px;padding:5px 2px;text-align:center;font-size:10px}.day.done{background:#dff4e8;border-color:#9ed8b5}.day.today{outline:2px solid #b34b79}.day b{display:block;font-size:12px}
+.reward{background:#fff5d8;border:1px solid #f2d58b;border-radius:15px;padding:12px;margin:8px 0}
+.gamebox{background:#fff7fb;border:1px dashed #dc91b2;border-radius:16px;padding:14px;margin:10px 0;text-align:center}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tile{height:58px;border:0;border-radius:13px;background:#f5c1d7;font-size:23px}.tile.open{background:#fff;border:1px solid #edc0d3}
+footer{text-align:center;color:#98748a;font-size:11px;padding:20px 5px}
+</style>
+</head>
+<body><main class="app">
+<header class="top"><div class="brand">🌷 Money Streak</div><div class="pill" id="dateLabel"></div></header>
+<section class="hero"><small>YOUR SAVINGS GARDEN</small><div class="big" id="balance">₹0</div><div>of ₹66,795 goal</div><div class="bar"><span id="progress"></span></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:750"><span id="percent">0% complete</span><span id="remaining">₹66,795 left</span></div></section>
+<section class="stats">
+ <div class="stat"><b>🔥 <span id="streak">0</span></b><small>day streak</small></div>
+ <div class="stat"><b id="daysDone">0</b><small>challenge days done</small></div>
+ <div class="stat"><b>⭐ <span id="points">0</span></b><small>reward points</small></div>
+</section>
+<nav class="tabs"><button class="tab active" data-tab="save">💰 Save</button><button class="tab" data-tab="calendar">📅 Calendar</button><button class="tab" data-tab="games">🎮 Mini games</button><button class="tab" data-tab="rewards">🏆 Rewards</button></nav>
+<section id="save" class="panel card">
+ <h2>Today's savings check-in</h2>
+ <div class="row"><div><label class="note">Challenge day (1–365)</label><input id="challengeDay" type="number" min="1" max="365"></div><div><label class="note">Amount saved (₹)</label><input id="amount" type="number" min="1" max="10000" placeholder="e.g. 20"></div></div>
+ <button class="primary" id="addSave">Save today & keep my streak 🔥</button>
+ <p class="note">Any amount counts toward your streak. Add several small deposits if that feels easier. The challenge target for Day N is ₹N in total; it can be completed in parts. No guilt if you miss a day.</p>
+ <div id="todayStatus" class="reward">🌱 Your next small step counts!</div>
+ <h2 style="margin-top:18px">Recent deposits</h2><div id="history" class="note">No deposits yet.</div>
+</section>
+<section id="calendar" class="panel card hidden"><h2>2027 streak calendar</h2><p class="note">Green days mean you saved something. Streaks count consecutive calendar days with at least one deposit.</p><div id="calendarGrid" class="calendar"></div></section>
+<section id="games" class="panel card hidden"><h2>Little breaks, little wins 🎮</h2><p class="note">Games are just for fun—no real money or gambling.</p>
+ <div class="gamebox"><h3>🌸 Lucky flower</h3><p class="note">Tap to reveal a cheerful bonus badge.</p><button class="secondary" id="flower">Pick a flower</button><div id="flowerResult"></div></div>
+ <div class="gamebox"><h3>🧠 Memory match</h3><p class="note">Find the matching pairs.</p><div class="memory" id="memory"></div><p id="memoryStatus" class="note">Find all 4 pairs!</p><button class="secondary" id="resetMemory">New round</button></div>
+</section>
+<section id="rewards" class="panel card hidden"><h2>Your reward shelf 🏆</h2><div id="rewardList"></div><p class="note">You earn 10 points for each day you save, plus badges for milestones. Rewards are in-app encouragement, not cash.</p></section>
+<footer>Small savings • steady streaks • big dreams 💗<br>Data stays on this device in this browser. Keep a backup if you clear browser data.</footer>
+</main>
+<script>
+const KEY='moneyStreak2027_v1', GOAL=66795;
+let state=JSON.parse(localStorage.getItem(KEY)||'{"entries":[],"points":0}');
+const $=id=>document.getElementById(id);
+const iso=d=>{let x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const todayISO=()=>iso(new Date());
+function saveState(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function totals(){return state.entries.reduce((s,e)=>s+e.amount,0)}
+function daySaved(d){return state.entries.filter(e=>e.day===d).reduce((s,e)=>s+e.amount,0)}
+function savedChallengeDays(){return [...new Set(state.entries.map(e=>e.day))].sort((a,b)=>a-b)}
+function streak(){let days=savedChallengeDays(),n=0;if(!days.length)return 0;let check=days[days.length-1];while(days.includes(check)){n++;check--}return n}
+function render(){
+ let t=totals(),p=Math.min(100,t/GOAL*100);$('balance').textContent='₹'+t.toLocaleString('en-IN');$('progress').style.width=p+'%';$('percent').textContent=p.toFixed(1)+'% complete';$('remaining').textContent='₹'+Math.max(0,GOAL-t).toLocaleString('en-IN')+' left';$('streak').textContent=streak();$('points').textContent=state.points;$('daysDone').textContent=Array.from({length:365},(_,i)=>i+1).filter(d=>daySaved(d)>=d).length;
+ let last=state.entries.slice(-6).reverse();$('history').innerHTML=last.length?last.map(e=>`<div>🌷 ${e.date} · Day ${e.day} · <b>₹${e.amount}</b></div>`).join(''):'No deposits yet.';
+ let d=Number($('challengeDay').value||1),s=daySaved(d);$('todayStatus').textContent=`Day ${d}: ₹${s} saved out of ₹${d}. ${s>=d?'🎉 Target complete!':'₹'+(d-s)+' to go.'}`;
+ $('calendarGrid').innerHTML=Array.from({length:365},(_,i)=>{let n=i+1,yes=daySaved(n)>0;return `<div class="day ${yes?'done':''} ${n===Number($('challengeDay').value)?'today':''}"><b>${n}</b>${yes?'🔥':'·'}</div>`}).join('');
+ let badges=[['🌱 First deposit',state.entries.length>0],['🔥 3-day streak',streak()>=3],['🔥 7-day streak',streak()>=7],['🌷 30 challenge days',Array.from({length:365},(_,i)=>i+1).filter(d=>daySaved(d)>=d).length>=30],['💎 Halfway hero',t>=GOAL/2],['👑 Savings legend',t>=GOAL]];
+ $('rewardList').innerHTML=badges.map(([name,ok])=>`<div class="reward">${ok?'✅':'🔒'} ${name}</div>`).join('');
+}
+$('dateLabel').textContent=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'});
+let start=new Date(2027,0,1),now=new Date();let dayOfYear=Math.max(1,Math.min(365,Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-start)/86400000)+1));$('challengeDay').value=dayOfYear;
+$('challengeDay').addEventListener('input',render);
+$('addSave').onclick=()=>{let day=Number($('challengeDay').value),amount=Number($('amount').value);if(!Number.isInteger(day)||day<1||day>365||!Number.isFinite(amount)||amount<=0){alert('Enter a valid day and a saving amount above ₹0.');return}let date=iso(new Date(2027,0,day));state.entries.push({day,amount,date});state.points+=10; if(daySaved(day)>=day)state.points+=5; $('amount').value='';saveState();alert('Saved! 🌷 Your streak check-in is counted for today.')};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='games')newMemory()});
+$('flower').onclick=()=>{let words=['🌸 Gentle progress is still progress!','🌷 One small step at a time!','🌻 You are growing your future!','💖 Proud of you for showing up!'];$('flowerResult').textContent=words[Math.floor(Math.random()*words.length)]};
+let symbols=['🌸','🌷','🍓','💎','🌸','🌷','🍓','💎'],picked=[],matched=[];
+function newMemory(){picked=[];matched=[];let arr=[...symbols].sort(()=>Math.random()-.5);$('memory').innerHTML=arr.map((v,i)=>`<button class="tile" data-i="${i}">❔</button>`).join('');$('memoryStatus').textContent='Find all 4 pairs!';$('memory').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{let i=+btn.dataset.i;if(matched.includes(i)||picked.includes(i)||picked.length===2)return;btn.textContent=arr[i];btn.classList.add('open');picked.push(i);if(picked.length===2){let [a,b]=picked;if(arr[a]===arr[b]){matched.push(a,b);picked=[];$('memoryStatus').textContent=matched.length===8?'You did it! 🌟':'Match found!';}else setTimeout(()=>{[a,b].forEach(k=>{let x=$('memory').querySelector(`[data-i="${k}"]`);if(x){x.textContent='❔';x.classList.remove('open')}});picked=[]},700)}})}
+$('resetMemory').onclick=newMemory;
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();newMemory();
+</script></body></html>
